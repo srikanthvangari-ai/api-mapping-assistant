@@ -1,0 +1,279 @@
+openapi: 3.1.0
+info:
+  title: Web shop
+  version: 1.0.0
+paths:
+  /products/{id}:
+    get:
+      operationId: getProduct
+      summary: Read a product
+      description: Returns one product of the shop catalogue.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+  /customers/{id}:
+    get:
+      operationId: getCustomer
+      summary: Read a shopper
+      description: Returns one registered shopper with address and contact details.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Customer'
+webhooks:
+  orderPlaced:
+    post:
+      operationId: orderPlaced
+      summary: Order placed
+      description: Sent when a shopper places a new order.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Order'
+      responses:
+        '200':
+          description: Received
+components:
+  schemas:
+    Order:
+      type: object
+      description: An order placed by a shopper
+      required:
+      - orderNo
+      - placedAt
+      - currency
+      - customer
+      - shipTo
+      - shippingSpeed
+      - lines
+      properties:
+        orderNo:
+          type: string
+          description: Order number shown to the shopper
+          example: W-10025
+        placedAt:
+          type: string
+          description: Moment the order was placed
+          example: '2027-01-14T09:30:00Z'
+          format: date-time
+        currency:
+          type: string
+          description: Currency of all prices
+          example: CHF
+        customer:
+          type: object
+          required:
+          - id
+          - mail
+          - fullName
+          properties:
+            id:
+              type: string
+              description: Shop account number
+              example: '784512'
+            mail:
+              type: string
+              description: Email address for order updates
+              example: test.person@example.com
+              format: email
+            fullName:
+              type: string
+              description: First and last name
+              example: Test Person
+        shipTo:
+          type: object
+          required:
+          - street
+          - zip
+          - town
+          - countryCode
+          properties:
+            street:
+              type: string
+              description: Delivery street and house number
+              example: Musterweg 1
+            zip:
+              type: string
+              description: Delivery postcode
+              example: '8001'
+            town:
+              type: string
+              description: Delivery city
+              example: Zurich
+            countryCode:
+              type: string
+              description: Delivery country, two letters
+              example: CH
+        shippingSpeed:
+          type: string
+          description: Chosen delivery speed
+          example: express
+          enum:
+          - standard
+          - express
+        lines:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required:
+            - articleNo
+            - pieces
+            - priceCents
+            properties:
+              articleNo:
+                type: string
+                description: Article number
+                example: A-550
+              pieces:
+                type: integer
+                description: Number of pieces ordered
+                example: 2
+              priceCents:
+                type: integer
+                description: Price per piece in cents
+                example: 1250
+        giftNote:
+          type: string
+          description: Text printed on the gift card
+          example: Enjoy
+    Product:
+      type: object
+      description: A product in the shop catalogue
+      required:
+      - articleNo
+      - title
+      - priceCents
+      - currency
+      - weightGrams
+      - gtin
+      - category
+      - visible
+      - changedAt
+      properties:
+        articleNo:
+          type: string
+          description: Article number
+          example: A-550
+        title:
+          type: string
+          description: Product name shown in the shop
+          example: Steel bottle
+        longText:
+          type: string
+          description: Product description
+          example: Keeps drinks cold
+        priceCents:
+          type: integer
+          description: Selling price in cents
+          example: 1250
+        currency:
+          type: string
+          description: Currency of the price
+          example: CHF
+        weightGrams:
+          type: integer
+          description: Weight in grams
+          example: 320
+        gtin:
+          type: string
+          description: Barcode number
+          example: '7612345678900'
+        category:
+          type: string
+          description: Shop category
+          example: Kitchen
+        visible:
+          type: boolean
+          description: Shown in the shop
+          example: true
+        changedAt:
+          type: string
+          description: Last change
+          example: '2027-01-10T08:00:00Z'
+          format: date-time
+    Customer:
+      type: object
+      description: A registered shopper
+      required:
+      - id
+      - fullName
+      - mail
+      - mobile
+      - street
+      - zip
+      - town
+      - countryCode
+      - language
+      - newsletter
+      properties:
+        id:
+          type: string
+          description: Shop account number
+          example: '784512'
+        fullName:
+          type: string
+          description: First and last name
+          example: Test Person
+        company:
+          type: string
+          description: Company name, for business customers
+          example: Example AG
+        mail:
+          type: string
+          description: Email address
+          example: test.person@example.com
+          format: email
+        mobile:
+          type: string
+          description: Mobile phone number
+          example: '+41790000000'
+        street:
+          type: string
+          description: Street and house number
+          example: Musterweg 1
+        zip:
+          type: string
+          description: Postcode
+          example: '8001'
+        town:
+          type: string
+          description: City
+          example: Zurich
+        countryCode:
+          type: string
+          description: Country, two letters
+          example: CH
+        vatId:
+          type: string
+          description: VAT number
+          example: CHE-000.000.000
+        language:
+          type: string
+          description: Preferred language
+          example: de
+        newsletter:
+          type: boolean
+          description: Agreed to the newsletter
+          example: false

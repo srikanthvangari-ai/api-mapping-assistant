@@ -1,0 +1,98 @@
+openapi: 3.1.0
+info:
+  title: Parcel carrier
+  version: 1.0.0
+paths:
+  /shipments:
+    post:
+      operationId: createShipment
+      summary: Create a shipment
+      description: Books a parcel for collection and delivery.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Shipment'
+      responses:
+        '201':
+          description: Created
+components:
+  schemas:
+    Shipment:
+      type: object
+      description: A parcel to be collected
+      required:
+      - clientRef
+      - receiver
+      - product
+      - contents
+      - pickupSite
+      properties:
+        clientRef:
+          type: string
+          description: Your order number, printed on the label
+          example: R-1
+        receiver:
+          type: object
+          required:
+          - name
+          - email
+          - addressLine
+          - postcode
+          - locality
+          - country
+          properties:
+            name:
+              type: string
+              description: Name of the person who receives the parcel
+              example: Name
+            email:
+              type: string
+              description: Email address for delivery notices
+              example: a@example.com
+              format: email
+            addressLine:
+              type: string
+              description: Street and house number
+              example: Street 1
+            postcode:
+              type: string
+              description: Postcode
+              example: '1000'
+            locality:
+              type: string
+              description: City or town
+              example: City
+            country:
+              type: string
+              description: Country, two letters
+              example: DE
+        product:
+          type: string
+          description: Delivery speed
+          example: STD
+          enum:
+          - STD
+          - EXP
+        contents:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required:
+            - sku
+            - count
+            properties:
+              sku:
+                type: string
+                description: Article number
+                example: S-1
+              count:
+                type: integer
+                description: Number of pieces
+                example: 1
+        pickupSite:
+          type: string
+          description: Site where the parcel is collected
+          example: ZRH-1

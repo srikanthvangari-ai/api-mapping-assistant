@@ -1,0 +1,76 @@
+openapi: 3.1.0
+info:
+  title: Payment collection
+  version: 1.0.0
+paths:
+  /invoices:
+    post:
+      operationId: registerInvoice
+      summary: Register an invoice
+      description: Registers an invoice so that the payment can be collected.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Invoice'
+      responses:
+        '201':
+          description: Created
+components:
+  schemas:
+    Invoice:
+      type: object
+      description: An invoice to collect payment for
+      required:
+      - reference
+      - issued_on
+      - pay_by
+      - debtor_id
+      - amount_total
+      - amount_tax
+      - currency_code
+      - reminder_policy
+      properties:
+        reference:
+          type: string
+          description: Invoice number printed on the document
+          example: I-1
+        issued_on:
+          type: string
+          description: Invoice date
+          example: '2027-01-01'
+          format: date
+        pay_by:
+          type: string
+          description: Due date of the payment
+          example: '2027-01-31'
+          format: date
+        debtor_id:
+          type: string
+          description: Customer number of the payer
+          example: '1'
+        amount_total:
+          type: number
+          description: Amount to pay, including tax
+          example: 1.0
+        amount_tax:
+          type: number
+          description: Tax included in the total
+          example: 0.1
+        currency_code:
+          type: string
+          description: Currency
+          example: EUR
+        purchase_ref:
+          type: string
+          description: Order number of the buyer
+          example: O-1
+        reminder_policy:
+          type: string
+          description: How reminders are sent
+          example: email
+          enum:
+          - email
+          - letter
+          - none

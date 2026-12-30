@@ -1,0 +1,15 @@
+{
+  "weights": {
+    "name": 0.9764,
+    "description": 3.4919,
+    "everything": 3.7607,
+    "shared words": 2.1059,
+    "same type": 1.2672,
+    "same format": 1.3379,
+    "both lists": 0.8479,
+    "both fixed choices": 0.433,
+    "one is a list": -1.1879,
+    "start": -3.8735
+  },
+  "limit": 0.5
+}

@@ -1,0 +1,164 @@
+[
+  {
+    "source": "webshop.orderPlaced",
+    "target": "erp.createSalesOrder",
+    "fields": {
+      "externalReference": "orderNo",
+      "documentDate": "placedAt",
+      "documentCurrency": "currency",
+      "soldToParty": "customer.id",
+      "deliveryAddress.streetLine": "shipTo.street",
+      "deliveryAddress.postalCode": "shipTo.zip",
+      "deliveryAddress.city": "shipTo.town",
+      "deliveryAddress.country": "shipTo.countryCode",
+      "items[].material": "lines[].articleNo",
+      "items[].orderQuantity": "lines[].pieces",
+      "items[].netPrice": "lines[].priceCents",
+      "salesOrganization": null
+    }
+  },
+  {
+    "source": "webshop.orderPlaced",
+    "target": "warehouse.createPickOrder",
+    "fields": {
+      "sourceOrderId": "orderNo",
+      "requestedOn": "placedAt",
+      "priority": "shippingSpeed",
+      "positions[].itemCode": "lines[].articleNo",
+      "positions[].qty": "lines[].pieces",
+      "destinationCountry": "shipTo.countryCode"
+    }
+  },
+  {
+    "source": "webshop.orderPlaced",
+    "target": "shipping.createShipment",
+    "fields": {
+      "clientRef": "orderNo",
+      "receiver.name": "customer.fullName",
+      "receiver.email": "customer.mail",
+      "receiver.addressLine": "shipTo.street",
+      "receiver.postcode": "shipTo.zip",
+      "receiver.locality": "shipTo.town",
+      "receiver.country": "shipTo.countryCode",
+      "product": "shippingSpeed",
+      "contents[].sku": "lines[].articleNo",
+      "contents[].count": "lines[].pieces",
+      "pickupSite": null
+    }
+  },
+  {
+    "source": "webshop.getProduct",
+    "target": "erp.createMaterial",
+    "fields": {
+      "materialNumber": "articleNo",
+      "shortText": "title",
+      "standardPrice": "priceCents",
+      "priceCurrency": "currency",
+      "grossWeight": "weightGrams",
+      "ean": "gtin",
+      "materialGroup": "category",
+      "baseUnit": null
+    }
+  },
+  {
+    "source": "webshop.getProduct",
+    "target": "warehouse.createStockItem",
+    "fields": {
+      "itemCode": "articleNo",
+      "label": "title",
+      "weight_g": "weightGrams",
+      "scanCode": "gtin",
+      "storageClass": null
+    }
+  },
+  {
+    "source": "webshop.getCustomer",
+    "target": "crm.createAccount",
+    "fields": {
+      "AccountNumber": "id",
+      "AccountName": "company",
+      "PrimaryContact": "fullName",
+      "Email": "mail",
+      "Phone": "mobile",
+      "BillingStreet": "street",
+      "BillingPostalCode": "zip",
+      "BillingCity": "town",
+      "BillingCountry": "countryCode",
+      "TaxId": "vatId",
+      "OwnerId": null
+    }
+  },
+  {
+    "source": "webshop.getCustomer",
+    "target": "erp.createBusinessPartner",
+    "fields": {
+      "partnerNumber": "id",
+      "organizationName": "company",
+      "contactPerson": "fullName",
+      "emailAddress": "mail",
+      "telephone": "mobile",
+      "address.streetLine": "street",
+      "address.postalCode": "zip",
+      "address.city": "town",
+      "address.country": "countryCode",
+      "taxNumber": "vatId",
+      "partnerRole": null
+    }
+  },
+  {
+    "source": "webshop.getCustomer",
+    "target": "helpdesk.createUser",
+    "fields": {
+      "external_id": "id",
+      "display_name": "fullName",
+      "email": "mail",
+      "phone_number": "mobile",
+      "organization": "company",
+      "time_zone": null
+    }
+  },
+  {
+    "source": "crm.getAccount",
+    "target": "erp.createBusinessPartner",
+    "fields": {
+      "partnerNumber": "AccountNumber",
+      "organizationName": "AccountName",
+      "contactPerson": "PrimaryContact",
+      "emailAddress": "Email",
+      "telephone": "Phone",
+      "address.streetLine": "BillingStreet",
+      "address.postalCode": "BillingPostalCode",
+      "address.city": "BillingCity",
+      "address.country": "BillingCountry",
+      "taxNumber": "TaxId",
+      "partnerRole": null
+    }
+  },
+  {
+    "source": "crm.getAccount",
+    "target": "helpdesk.createUser",
+    "fields": {
+      "external_id": "AccountNumber",
+      "display_name": "PrimaryContact",
+      "email": "Email",
+      "phone_number": "Phone",
+      "organization": "AccountName",
+      "time_zone": null
+    }
+  },
+  {
+    "source": "erp.getInvoice",
+    "target": "billing.registerInvoice",
+    "fields": {
+      "reference": "billingDocument",
+      "issued_on": "postingDate",
+      "pay_by": "netDueDate",
+      "debtor_id": "payer",
+      "amount_total": "totalGross",
+      "amount_tax": "totalTax",
+      "currency_code": "documentCurrency",
+      "purchase_ref": "salesOrder",
+      "reminder_policy": null
+    }
+  }
+]

@@ -1,0 +1,54 @@
+openapi: 3.1.0
+info:
+  title: Help desk
+  version: 1.0.0
+paths:
+  /users:
+    post:
+      operationId: createUser
+      summary: Create a user
+      description: Creates a person who can open support tickets.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/User'
+      responses:
+        '201':
+          description: Created
+components:
+  schemas:
+    User:
+      type: object
+      description: A person who can open tickets
+      required:
+      - external_id
+      - display_name
+      - email
+      properties:
+        external_id:
+          type: string
+          description: Customer number in the source system
+          example: '1'
+        display_name:
+          type: string
+          description: Name of the person
+          example: Name
+        email:
+          type: string
+          description: Email address
+          example: a@example.com
+          format: email
+        phone_number:
+          type: string
+          description: Phone number
+          example: '+4100000000'
+        organization:
+          type: string
+          description: Company name
+          example: Org
+        time_zone:
+          type: string
+          description: Time zone of the user
+          example: Europe/Zurich

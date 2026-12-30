@@ -1,0 +1,20 @@
+[
+  {"text": "When a shopper places an order in the web shop, create a sales order in the ERP", "source": "webshop.orderPlaced", "target": "erp.createSalesOrder"},
+  {"text": "New web shop orders must be booked in the ERP", "source": "webshop.orderPlaced", "target": "erp.createSalesOrder"},
+  {"text": "Tell the warehouse what to pick when an order comes in from the shop", "source": "webshop.orderPlaced", "target": "warehouse.createPickOrder"},
+  {"text": "Every order placed online should become a picking job", "source": "webshop.orderPlaced", "target": "warehouse.createPickOrder"},
+  {"text": "Book a parcel with the carrier as soon as someone orders", "source": "webshop.orderPlaced", "target": "shipping.createShipment"},
+  {"text": "Send shop orders to the parcel company for delivery", "source": "webshop.orderPlaced", "target": "shipping.createShipment"},
+  {"text": "Copy products from the shop catalogue into the ERP as materials", "source": "webshop.getProduct", "target": "erp.createMaterial"},
+  {"text": "New articles in the online catalogue need a material master", "source": "webshop.getProduct", "target": "erp.createMaterial"},
+  {"text": "The warehouse should know every product we sell in the shop", "source": "webshop.getProduct", "target": "warehouse.createStockItem"},
+  {"text": "Register shop products as items we can store", "source": "webshop.getProduct", "target": "warehouse.createStockItem"},
+  {"text": "Create an account for the sales team for each registered shopper", "source": "webshop.getCustomer", "target": "crm.createAccount"},
+  {"text": "Our salespeople want to see web shop customers in the CRM", "source": "webshop.getCustomer", "target": "crm.createAccount"},
+  {"text": "Shop customers should exist as business partners in the ERP", "source": "webshop.getCustomer", "target": "erp.createBusinessPartner"},
+  {"text": "Shoppers must be able to open support tickets", "source": "webshop.getCustomer", "target": "helpdesk.createUser"},
+  {"text": "When sales wins a new account, create the customer record in the ERP", "source": "crm.getAccount", "target": "erp.createBusinessPartner"},
+  {"text": "Give CRM accounts access to the help desk", "source": "crm.getAccount", "target": "helpdesk.createUser"},
+  {"text": "Collect payment for invoices posted in the ERP", "source": "erp.getInvoice", "target": "billing.registerInvoice"},
+  {"text": "Pass posted customer invoices to the collection service", "source": "erp.getInvoice", "target": "billing.registerInvoice"}
+]

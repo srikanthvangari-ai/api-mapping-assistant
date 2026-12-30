@@ -1,0 +1,308 @@
+openapi: 3.1.0
+info:
+  title: ERP
+  version: 1.0.0
+paths:
+  /salesorders:
+    post:
+      operationId: createSalesOrder
+      summary: Create a sales order
+      description: Creates a sales order with its items.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SalesOrder'
+      responses:
+        '201':
+          description: Created
+  /materials:
+    post:
+      operationId: createMaterial
+      summary: Create a material
+      description: Creates a material master record for an article.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Material'
+      responses:
+        '201':
+          description: Created
+  /businesspartners:
+    post:
+      operationId: createBusinessPartner
+      summary: Create a business partner
+      description: Creates a customer or supplier record.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BusinessPartner'
+      responses:
+        '201':
+          description: Created
+  /invoices/{id}:
+    get:
+      operationId: getInvoice
+      summary: Read an invoice
+      description: Returns one posted customer invoice.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invoice'
+components:
+  schemas:
+    SalesOrder:
+      type: object
+      description: A sales order in the ERP
+      required:
+      - externalReference
+      - documentDate
+      - documentCurrency
+      - soldToParty
+      - deliveryAddress
+      - items
+      - salesOrganization
+      properties:
+        externalReference:
+          type: string
+          description: Order number in the calling system
+          example: X-1
+        documentDate:
+          type: string
+          description: Date of the order
+          example: '2027-01-01'
+          format: date
+        documentCurrency:
+          type: string
+          description: Currency key
+          example: EUR
+        soldToParty:
+          type: string
+          description: Customer number of the buyer
+          example: '100'
+        deliveryAddress:
+          type: object
+          required:
+          - streetLine
+          - postalCode
+          - city
+          - country
+          properties:
+            streetLine:
+              type: string
+              description: Street and house number of the delivery
+              example: Street 1
+            postalCode:
+              type: string
+              description: Postal code of the delivery
+              example: '1000'
+            city:
+              type: string
+              description: City of the delivery
+              example: City
+            country:
+              type: string
+              description: Country key of the delivery, two letters
+              example: DE
+        items:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required:
+            - material
+            - orderQuantity
+            - netPrice
+            properties:
+              material:
+                type: string
+                description: Material number, the article to deliver
+                example: M-1
+              orderQuantity:
+                type: number
+                description: Quantity ordered
+                example: 1
+              netPrice:
+                type: number
+                description: Net price per unit
+                example: 1.5
+        salesOrganization:
+          type: string
+          description: Selling organization, fixed for each caller
+          example: '1000'
+    Material:
+      type: object
+      description: Material master record
+      required:
+      - materialNumber
+      - shortText
+      - standardPrice
+      - priceCurrency
+      - grossWeight
+      - materialGroup
+      - baseUnit
+      properties:
+        materialNumber:
+          type: string
+          description: Material number, also used as article number
+          example: M-1
+        shortText:
+          type: string
+          description: Material name, at most 40 characters
+          example: Text
+        standardPrice:
+          type: number
+          description: Standard selling price
+          example: 1.5
+        priceCurrency:
+          type: string
+          description: Currency key of the price
+          example: EUR
+        grossWeight:
+          type: number
+          description: Weight in grams
+          example: 100
+        ean:
+          type: string
+          description: International barcode number
+          example: '4000000000000'
+        materialGroup:
+          type: string
+          description: Group or category of the material
+          example: G1
+        baseUnit:
+          type: string
+          description: Unit of measure, for example PCE
+          example: PCE
+    BusinessPartner:
+      type: object
+      description: Customer or supplier record
+      required:
+      - partnerNumber
+      - contactPerson
+      - emailAddress
+      - address
+      - partnerRole
+      properties:
+        partnerNumber:
+          type: string
+          description: Customer number
+          example: '100'
+        organizationName:
+          type: string
+          description: Name of the company
+          example: Org
+        contactPerson:
+          type: string
+          description: Name of the contact person
+          example: Name
+        emailAddress:
+          type: string
+          description: Email address
+          example: a@example.com
+          format: email
+        telephone:
+          type: string
+          description: Phone number
+          example: '+4100000000'
+        address:
+          type: object
+          required:
+          - streetLine
+          - postalCode
+          - city
+          - country
+          properties:
+            streetLine:
+              type: string
+              description: Street and house number
+              example: Street 1
+            postalCode:
+              type: string
+              description: Postal code
+              example: '1000'
+            city:
+              type: string
+              description: City
+              example: City
+            country:
+              type: string
+              description: Country key, two letters
+              example: DE
+        taxNumber:
+          type: string
+          description: VAT registration number
+          example: DE000000000
+        partnerRole:
+          type: string
+          description: Role of the partner
+          example: customer
+          enum:
+          - customer
+          - supplier
+    Invoice:
+      type: object
+      description: A posted customer invoice
+      required:
+      - billingDocument
+      - postingDate
+      - netDueDate
+      - payer
+      - totalGross
+      - totalTax
+      - documentCurrency
+      - salesOrder
+      - companyCode
+      properties:
+        billingDocument:
+          type: string
+          description: Invoice number
+          example: '90001234'
+        postingDate:
+          type: string
+          description: Date the invoice was posted
+          example: '2027-01-20'
+          format: date
+        netDueDate:
+          type: string
+          description: Last day to pay
+          example: '2027-02-19'
+          format: date
+        payer:
+          type: string
+          description: Customer number of the payer
+          example: '784512'
+        totalGross:
+          type: number
+          description: Total amount including tax
+          example: 27.03
+        totalTax:
+          type: number
+          description: Tax amount
+          example: 2.03
+        documentCurrency:
+          type: string
+          description: Currency key
+          example: CHF
+        salesOrder:
+          type: string
+          description: Sales order this invoice belongs to
+          example: W-10025
+        companyCode:
+          type: string
+          description: Legal entity that issued it
+          example: CH01

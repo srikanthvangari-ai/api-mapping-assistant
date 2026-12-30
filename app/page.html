@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connect two systems</title>
+<style>
+  :root { --ink:#22252b; --quiet:#5f6570; --line:#d8dade; --page:#fff; --soft:#f5f5f2; --main:#2f5d3a; --warn:#8f3b1b; }
+  * { box-sizing:border-box }
+  body { margin:0; background:var(--page); color:var(--ink); font:16px/1.5 system-ui,sans-serif }
+  main { max-width:72rem; margin:0 auto; padding:2rem 1rem 4rem }
+  h1 { font-size:1.6rem; margin:0 0 1rem } h2 { font-size:1.15rem; margin:2rem 0 .75rem }
+  label { display:grid; gap:.25rem; font-size:.9rem; color:var(--quiet) }
+  input, select, button { font:inherit; color:var(--ink); background:#fff; border:1px solid #92979f; border-radius:4px; padding:.45rem .6rem; min-width:0; max-width:100% }
+  button { background:var(--main); border-color:var(--main); color:#fff; cursor:pointer; white-space:nowrap } button:disabled { opacity:.55; cursor:default }
+  :focus-visible { outline:3px solid #8fb79a; outline-offset:1px }
+  .row { display:flex; flex-wrap:wrap; gap:.75rem; align-items:end } .grow { flex:1 1 20rem }
+  .wrap { overflow-x:auto } table { border-collapse:collapse; width:100%; min-width:52rem }
+  th { text-align:left; font-size:.9rem; color:var(--quiet); font-weight:600 }
+  th, td { padding:.6rem .6rem .6rem 0; border-bottom:1px solid var(--line); vertical-align:top }
+  code { font:.9rem ui-monospace,Consolas,monospace; overflow-wrap:anywhere } small { display:block; color:var(--quiet) }
+  td select, td input { width:100% } tr.open { background:#fdf4ee } .choices { display:grid; gap:.3rem; margin-top:.4rem }
+  .choices label { grid-template-columns:7rem 1fr; align-items:center }
+  .problem { color:var(--warn) } .two { display:grid; grid-template-columns:repeat(auto-fit,minmax(18rem,1fr)); gap:1rem }
+  .two > div { min-width:0 }
+  pre { background:var(--soft); padding:.9rem; margin:.3rem 0 0; border-radius:4px; overflow:auto; font:.85rem/1.5 ui-monospace,Consolas,monospace }
+  [hidden] { display:none !important }
+</style>
+</head>
+<body>
+<main>
+  <h1>Connect two systems</h1>
+  <form id="ask" class="row">
+    <label class="grow">What should happen?
+      <input id="text" required minlength="3" maxlength="500" value="Book a parcel with the carrier as soon as someone orders in the web shop"></label>
+    <button>Find the APIs</button>
+  </form>
+  <section id="pair" hidden>
+    <h2>APIs to connect</h2>
+    <div class="row"><label class="grow">Data comes from<select id="source"></select></label>
+      <label class="grow">Data goes to<select id="target"></select></label>
+      <button id="suggest" type="button">Suggest the mapping</button></div>
+  </section>
+  <section id="mapping" hidden>
+    <h2>Mapping to review</h2><p id="note" class="problem" hidden></p>
+    <div class="wrap"><table><thead><tr><th style="width:30%">Target field</th><th style="width:34%">Filled from</th><th style="width:22%">Change</th><th>Suggested by</th></tr></thead><tbody id="rows"></tbody></table></div>
+    <h2>Test with a sample message</h2>
+    <div id="result" role="status"></div>
+    <div class="two"><div><small>Sample from the source</small><pre id="input"></pre></div><div><small>Result for the target</small><pre id="output"></pre></div></div>
+    <p class="row"><button id="export" type="button" disabled>Approve and download the code</button><span id="done" role="status"></span></p>
+  </section>
+  <p id="failure" class="problem" role="alert"></p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, text = "", props = {}) => Object.assign(document.createElement(tag), { textContent: text }, props);
+const CHANGES = { copy:"Copy as it is", divide_100:"Cents to full amount", to_date:"Keep the date only", to_text:"Number to text", to_number:"Text to number", to_integer:"To whole number", choices:"Translate choices" };
+let state = null, turn = 0;
+
+async function call(url, body, headers = {}) {
+  const reply = await fetch(url, body ? { method:"POST", headers:{ "Content-Type":"application/json", ...headers }, body:JSON.stringify(body) } : {});
+  if (!reply.ok) { const e = await reply.json().catch(() => ({})); throw new Error(typeof e.detail === "string" ? e.detail : "That did not work. Check your input."); }
+  return reply;
+}
+const guard = action => async event => { event?.preventDefault(); $("failure").textContent = ""; try { await action(event); } catch (e) { $("failure").textContent = e.message; } };
+
+$("ask").addEventListener("submit", guard(async () => {
+  const found = await (await call("/api/search", { text:$("text").value })).json();
+  for (const [id, items] of [["source", found.sources], ["target", found.targets]]) $(id).replaceChildren(...items.map(o => new Option(o.label, o.id)));
+  $("pair").hidden = false; $("mapping").hidden = true;
+}));
+for (const id of ["source", "target"]) $(id).addEventListener("change", () => { $("mapping").hidden = true; });
+$("suggest").addEventListener("click", guard(async () => {
+  const pair = { source:$("source").value, target:$("target").value };
+  state = { ...pair, ...(await (await call("/api/suggest?" + new URLSearchParams(pair))).json()) };
+  $("note").textContent = state.note; $("note").hidden = !state.note; $("done").textContent = "";
+  $("rows").replaceChildren(...state.rules.map(row)); $("mapping").hidden = false; await test();
+}));
+
+function row(rule, i) {
+  const field = state.targetFields[i], tr = el("tr"), name = el("td"), from = el("td"), change = el("td");
+  name.append(el("code", field.path), el("small", field.description + (field.required ? "" : " (optional)")));
+  const pick = el("select", "", { ariaLabel:`Source for ${field.path}` });
+  pick.append(new Option("Nothing", ""), new Option("A fixed value", "=fixed"), ...state.sourceFields.map(f => new Option(f.path, f.path)));
+  const fixed = field.enum.length ? el("select") : el("input", "", { autocomplete:"off" });
+  fixed.ariaLabel = `Fixed value for ${field.path}`;
+  if (field.enum.length) fixed.append(new Option("Choose", ""), ...field.enum.map(v => new Option(v, v)));
+  pick.value = rule.source ?? (field.required ? "=fixed" : "");
+  const note = el("small"), kind = el("select", "", { ariaLabel:`Change for ${field.path}` }), choices = el("div", "", { className:"choices" });
+  for (const [value, label] of Object.entries(CHANGES)) kind.append(new Option(label, value, false, value === rule.change));
+  const paint = () => {
+    const source = state.sourceFields.find(f => f.path === rule.source);
+    fixed.hidden = pick.value !== "=fixed"; kind.hidden = !source; note.textContent = source?.description ?? "";
+    choices.replaceChildren(); choices.hidden = !source || rule.change !== "choices";
+    if (!choices.hidden) for (const v of source.enum) {
+      const to = el("select"); to.append(new Option("Choose", ""), ...field.enum.map(x => new Option(x, x))); to.value = rule.choices[v] ?? "";
+      to.addEventListener("change", () => { rule.choices[v] = to.value || null; test(); });
+      const label = el("label", v); label.append(to); choices.append(label);
+    }
+    tr.className = rule.source || (rule.constant ?? "") !== "" || !field.required ? "" : "open";
+  };
+  pick.addEventListener("change", () => { rule.source = pick.value && pick.value !== "=fixed" ? pick.value : null; rule.constant = null; fixed.value = ""; rule.by = "you"; by.textContent = "You"; rule.choices = {}; rule.change = kind.value = "copy"; paint(); test(); });
+  fixed.addEventListener("change", () => { const v = fixed.value.trim(); rule.constant = v === "" ? null : ["number", "integer"].includes(field.type) && !isNaN(v) ? Number(v) : v; rule.by = "you"; by.textContent = "You"; paint(); test(); });
+  kind.addEventListener("change", () => { rule.change = kind.value; paint(); test(); });
+  const by = el("td", rule.source ? (rule.by === "AI model" ? "AI model" : `Trained model, ${Math.round(rule.confidence * 100)}%`) : "Open");
+  from.append(pick, fixed, note); change.append(kind, choices); tr.append(name, from, change, by); paint(); return tr;
+}
+
+async function test() {
+  const mine = ++turn; $("export").disabled = true;
+  try {
+    const r = await (await call("/api/check", { source:state.source, target:state.target, rules:state.rules })).json();
+    if (mine !== turn) return;                       // a newer check is on its way
+    const list = el("ul"); r.problems.forEach(p => list.append(el("li", p, { className:"problem" }))); r.notes.forEach(p => list.append(el("li", p)));
+    $("result").replaceChildren(el("p", r.problems.length ? `${r.problems.length} to solve before you can approve` : "The sample passes the target API's own rules."), list);
+    $("input").textContent = JSON.stringify(r.input, null, 2); $("output").textContent = r.output ? JSON.stringify(r.output, null, 2) : "Not ready yet";
+    $("export").disabled = r.problems.length > 0;
+  } catch (e) { if (mine === turn) $("failure").textContent = e.message; }
+}
+$("export").addEventListener("click", guard(async () => {
+  const code = await (await call("/api/export", { source:state.source, target:state.target, rules:state.rules }, { "X-Review":"1" })).text();
+  const name = `${state.source}_to_${state.target}.py`.replaceAll(/[^\w]+(?!py$)/g, "_");
+  const url = URL.createObjectURL(new Blob([code], { type:"text/x-python" }));
+  Object.assign(document.createElement("a"), { href:url, download:name }).click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  $("done").textContent = `Downloaded ${name}. The mapping is saved as a training example.`;
+}));
+</script>
+</body>
+</html>

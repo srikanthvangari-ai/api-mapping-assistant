@@ -1,0 +1,112 @@
+openapi: 3.1.0
+info:
+  title: Warehouse
+  version: 1.0.0
+paths:
+  /pickorders:
+    post:
+      operationId: createPickOrder
+      summary: Create a pick order
+      description: Asks the warehouse to pick and pack goods for an order.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PickOrder'
+      responses:
+        '201':
+          description: Created
+  /stockitems:
+    post:
+      operationId: createStockItem
+      summary: Create a stock item
+      description: Registers a product that the warehouse can store.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StockItem'
+      responses:
+        '201':
+          description: Created
+components:
+  schemas:
+    PickOrder:
+      type: object
+      description: Goods to take from the shelf and pack
+      required:
+      - sourceOrderId
+      - requestedOn
+      - priority
+      - positions
+      - destinationCountry
+      properties:
+        sourceOrderId:
+          type: string
+          description: Order number of the calling system
+          example: P-1
+        requestedOn:
+          type: string
+          description: Day the order was placed
+          example: '2027-01-01'
+          format: date
+        priority:
+          type: string
+          description: Delivery speed that sets the priority
+          example: normal
+          enum:
+          - normal
+          - express
+        positions:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required:
+            - itemCode
+            - qty
+            properties:
+              itemCode:
+                type: string
+                description: Article number
+                example: S-1
+              qty:
+                type: integer
+                description: Number of pieces to pick
+                example: 1
+        destinationCountry:
+          type: string
+          description: Delivery country, two letters
+          example: DE
+    StockItem:
+      type: object
+      description: An item that can be stored
+      required:
+      - itemCode
+      - label
+      - weight_g
+      - scanCode
+      - storageClass
+      properties:
+        itemCode:
+          type: string
+          description: Article number
+          example: S-1
+        label:
+          type: string
+          description: Item name printed on the shelf
+          example: Label
+        weight_g:
+          type: integer
+          description: Weight in grams
+          example: 100
+        scanCode:
+          type: string
+          description: Barcode number
+          example: '4000000000000'
+        storageClass:
+          type: string
+          description: Kind of storage, for example normal or cooled
+          example: normal

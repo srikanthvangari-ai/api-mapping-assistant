@@ -1,0 +1,96 @@
+openapi: 3.1.0
+info:
+  title: CRM
+  version: 1.0.0
+paths:
+  /accounts:
+    post:
+      operationId: createAccount
+      summary: Create an account
+      description: Creates an account for the sales team.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Account'
+      responses:
+        '201':
+          description: Created
+  /accounts/{id}:
+    get:
+      operationId: getAccount
+      summary: Read an account
+      description: Returns one account of the sales team.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+components:
+  schemas:
+    Account:
+      type: object
+      description: A company or person we sell to
+      required:
+      - AccountNumber
+      - PrimaryContact
+      - Email
+      - BillingStreet
+      - BillingPostalCode
+      - BillingCity
+      - BillingCountry
+      properties:
+        AccountNumber:
+          type: string
+          description: Customer number
+          example: '784512'
+        AccountName:
+          type: string
+          description: Company name
+          example: Example AG
+        PrimaryContact:
+          type: string
+          description: Name of the main contact person
+          example: Test Person
+        Email:
+          type: string
+          description: Email address
+          example: test.person@example.com
+          format: email
+        Phone:
+          type: string
+          description: Phone number
+          example: '+41790000000'
+        BillingStreet:
+          type: string
+          description: Street and house number
+          example: Musterweg 1
+        BillingPostalCode:
+          type: string
+          description: Postal code
+          example: '8001'
+        BillingCity:
+          type: string
+          description: City
+          example: Zurich
+        BillingCountry:
+          type: string
+          description: Country, two letters
+          example: CH
+        TaxId:
+          type: string
+          description: VAT number
+          example: CHE-000.000.000
+        OwnerId:
+          type: string
+          description: Employee who looks after the account
+          example: E-12
