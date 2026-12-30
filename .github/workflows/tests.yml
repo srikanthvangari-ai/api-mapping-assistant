@@ -1,0 +1,21 @@
+name: tests
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt fastembed
+      - run: python -m pytest -q
+      - run: docker build -t api-mapping-assistant .
+      - name: Measure quality with both search methods
+        run: |
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          EMBEDDER=local python -m evals.run | tee -a "$GITHUB_STEP_SUMMARY"
+          EMBEDDER=fastembed python -m evals.run | tee -a "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
