@@ -4,6 +4,10 @@ Describe an integration in one sentence. The assistant finds the two APIs, sugge
 
 ![Mapping page with suggested matches between a web shop order and a parcel shipment](docs/mapping-page.png)
 
+**Demo, 65 seconds.** It runs with the small trained model, without the optional AI model.
+
+https://github.com/user-attachments/assets/7528dd93-697d-4868-97a5-edfe1fa564b0
+
 ## The problem
 
 Connecting two business systems is mostly field mapping: `lines[].pieces` in one system is `items[].orderQuantity` in the other, and a price in cents must become a price in francs. Teams do this by hand in spreadsheets, for every new connection, although most of it repeats earlier work.
