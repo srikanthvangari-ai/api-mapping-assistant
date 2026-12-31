@@ -1,0 +1,15 @@
+{
+  "name": "API mapping assistant",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12",
+  "postCreateCommand": "pip install -r requirements.txt",
+  "postAttachCommand": "python -m app.main serve",
+  "forwardPorts": [
+    8090
+  ],
+  "portsAttributes": {
+    "8090": {
+      "label": "API mapping assistant",
+      "onAutoForward": "notify"
+    }
+  }
+}
